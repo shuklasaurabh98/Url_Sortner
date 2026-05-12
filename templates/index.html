@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snip · URL Shortener</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f172a;
+        --bg-soft: #1e293b;
+        --card: rgba(255, 255, 255, 0.06);
+        --card-border: rgba(255, 255, 255, 0.12);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #6366f1;
+        --accent-2: #22d3ee;
+        --success: #10b981;
+        --error: #ef4444;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(1200px 600px at 10% -10%, rgba(99, 102, 241, 0.35), transparent 60%),
+          radial-gradient(900px 500px at 110% 10%, rgba(34, 211, 238, 0.25), transparent 60%),
+          var(--bg);
+        padding: 48px 16px 80px;
+      }
+
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 32px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 18px;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+      .brand-dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+      }
+
+      h1 {
+        font-size: clamp(28px, 4vw, 40px);
+        margin: 0 0 8px;
+        background: linear-gradient(120deg, #ffffff, #c7d2fe 50%, #67e8f9);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        backdrop-filter: blur(14px);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      input[type="url"], input[type="text"] {
+        flex: 1 1 280px;
+        padding: 14px 16px;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: var(--text);
+        border-radius: 12px;
+        font-size: 15px;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      input[type="url"]:focus, input[type="text"]:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+      }
+      button {
+        padding: 14px 22px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 15px;
+        color: white;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--accent), #818cf8);
+        transition: transform 0.05s ease, box-shadow 0.2s;
+        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+      }
+      button:hover { box-shadow: 0 10px 26px rgba(99, 102, 241, 0.5); }
+      button:active { transform: translateY(1px); }
+
+      .flashes { margin: 16px 0 0; padding: 0; list-style: none; }
+      .flash {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 12px 14px; border-radius: 12px; font-size: 14px;
+        border: 1px solid transparent;
+      }
+      .flash.success {
+        background: rgba(16, 185, 129, 0.12);
+        border-color: rgba(16, 185, 129, 0.35);
+        color: #a7f3d0;
+      }
+      .flash.error {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.35);
+        color: #fecaca;
+      }
+      .flash code {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 4px 8px; border-radius: 8px;
+        font-size: 13px; user-select: all;
+      }
+      .copy-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--text);
+        padding: 6px 10px; border-radius: 8px;
+        font-size: 12px; cursor: pointer;
+        box-shadow: none;
+      }
+      .copy-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+      h2 {
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--muted);
+        margin: 36px 0 12px;
+      }
+
+      .list { display: flex; flex-direction: column; gap: 10px; }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 14px 16px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+      }
+      .row .short {
+        font-weight: 600;
+        color: #c7d2fe;
+        text-decoration: none;
+      }
+      .row .short:hover { text-decoration: underline; }
+      .row .long {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 2px;
+      }
+      .meta {
+        display: flex; align-items: center; gap: 12px;
+        color: var(--muted); font-size: 13px;
+      }
+      .badge {
+        background: rgba(34, 211, 238, 0.12);
+        border: 1px solid rgba(34, 211, 238, 0.35);
+        color: #a5f3fc;
+        padding: 3px 8px; border-radius: 999px;
+        font-size: 12px; font-weight: 600;
+      }
+      .empty {
+        text-align: center; color: var(--muted);
+        padding: 28px; font-size: 14px;
+      }
+
+      footer {
+        text-align: center; margin-top: 40px;
+        color: var(--muted); font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="brand"><span class="brand-dot"></span> SNIP</div>
+        <h1>Shorten any URL in one click</h1>
+        <p>Paste a long link below and get a tidy, shareable short URL.</p>
+      </header>
+
+      <div class="card">
+        <form method="POST" action="{{ url_for('index') }}">
+          <input
+            type="text"
+            name="long_url"
+            placeholder="https://example.com/some/very/long/path?with=params"
+            autocomplete="off"
+            required
+          />
+          <button type="submit">Shorten</button>
+        </form>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="flashes">
+              {% for category, message in messages %}
+                <li class="flash {{ category }}">
+                  {% if category == 'success' %}
+                    <span>Short URL ready: <code id="short-url">{{ message }}</code></span>
+                    <button type="button" class="copy-btn" data-copy="{{ message }}">Copy</button>
+                  {% else %}
+                    <span>{{ message }}</span>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <h2>Recent links</h2>
+      <div class="list">
+        {% if urls %}
+          {% for u in urls %}
+            <div class="row">
+              <div>
+                <a class="short" href="{{ u['short_url'] }}" target="_blank" rel="noopener">
+                  {{ u['short_url'] }}
+                </a>
+                <span class="long" title="{{ u['long_url'] }}">{{ u['long_url'] }}</span>
+              </div>
+              <div class="meta">
+                <span class="badge">{{ u['clicks'] }} {% if u['clicks'] == 1 %}click{% else %}clicks{% endif %}</span>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy="{{ u['short_url'] }}"
+                >Copy</button>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="card empty">No links yet — shorten your first URL above.</div>
+        {% endif %}
+      </div>
+
+      <footer>Built with Flask · runs locally on your machine</footer>
+    </div>
+
+    <script>
+      document.addEventListener("click", async (event) => {
+        const btn = event.target.closest("[data-copy]");
+        if (!btn) return;
+        const value = btn.getAttribute("data-copy");
+        try {
+          await navigator.clipboard.writeText(value);
+          const original = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = original), 1200);
+        } catch (err) {
+          console.error("Copy failed", err);
+        }
+      });
+    </script>
+  </body>
+</html>
